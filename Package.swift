@@ -3,16 +3,16 @@
 import PackageDescription
 
 let package = Package(
-    name: "AddressGeocoder",
+    name: "FailoverGeocoder",
     platforms: [
         .iOS(.v26),
     ],
     products: [
-        .library(name: "AddressGeocoder", targets: ["AddressGeocoder"]),
+        .library(name: "FailoverGeocoder", targets: ["FailoverGeocoder"]),
     ],
     targets: [
-        .target(name: "AddressGeocoder"),
-        .testTarget(name: "AddressGeocoderTests", dependencies: ["AddressGeocoder"]),
+        .target(name: "FailoverGeocoder"),
+        .testTarget(name: "FailoverGeocoderTests", dependencies: ["FailoverGeocoder"]),
     ],
     swiftLanguageModes: [.v6]
 )

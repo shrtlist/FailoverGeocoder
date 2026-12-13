@@ -1,6 +1,6 @@
 //
 //  CNPostalAddress+Extension.swift
-//  AddressGeocoder
+//  FailoverGeocoder
 //
 
 import Contacts

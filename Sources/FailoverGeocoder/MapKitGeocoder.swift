@@ -1,6 +1,6 @@
 //
 //  MapKitGeocoder.swift
-//  AddressGeocoder
+//  FailoverGeocoder
 //
 
 @preconcurrency import Contacts

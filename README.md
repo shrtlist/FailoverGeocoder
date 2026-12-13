@@ -1,4 +1,4 @@
-# AddressGeocoder
+# FailoverGeocoder
 
 A Swift package that turns a `CNPostalAddress` into a coordinate. It has a `Geocoder` protocol, three providers (MapKit, Google, Mapsi) and a failover that tries them in order.
 
@@ -14,15 +14,15 @@ It doesn't cache, count, limit or store anything. Whatever calls it decides when
 Add the package in Xcode (File > Add Package Dependencies), or in `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/shrtlist/AddressGeocoder", branch: "main")
+.package(url: "https://github.com/shrtlist/FailoverGeocoder", branch: "main")
 ```
 
-then add the `AddressGeocoder` product to your target.
+then add the `FailoverGeocoder` product to your target.
 
 ## Usage
 
 ```swift
-import AddressGeocoder
+import FailoverGeocoder
 
 let geocoder = GeocoderFactory.makeDefault(mapsiAPIKey: nil, googleAPIKey: "…")
 
@@ -89,12 +89,12 @@ Google and Mapsi make their requests with `URLSession.shared`.
 
 ## Logging
 
-The package logs through `OSLog` (subsystem `com.shrtlist.AddressGeocoder`, category `Geocoding`) when a provider is skipped for lack of a key, or when no provider is configured at all. It never logs an address.
+The package logs through `OSLog` (subsystem `com.shrtlist.FailoverGeocoder`, category `Geocoding`) when a provider is skipped for lack of a key, or when no provider is configured at all. It never logs an address.
 
 ## Tests
 
 ```
-xcodebuild test -scheme AddressGeocoder -destination 'platform=iOS Simulator,name=<an iOS 26 simulator>'
+xcodebuild test -scheme FailoverGeocoder -destination 'platform=iOS Simulator,name=<an iOS 26 simulator>'
 ```
 
 ## License

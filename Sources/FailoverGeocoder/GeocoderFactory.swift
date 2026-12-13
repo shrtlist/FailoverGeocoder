@@ -1,6 +1,6 @@
 //
 //  GeocoderFactory.swift
-//  AddressGeocoder
+//  FailoverGeocoder
 //
 
 import Foundation

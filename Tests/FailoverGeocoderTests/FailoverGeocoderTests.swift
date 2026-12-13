@@ -3,7 +3,7 @@ import Contacts
 import CoreLocation
 import MapKit
 import Synchronization
-@testable import AddressGeocoder
+@testable import FailoverGeocoder
 
 private final class StubGeocoder: Geocoder {
     enum Outcome: Sendable { case coordinate(Double), noMatch, failure(GeocodingError) }
