@@ -35,8 +35,15 @@ public actor FailoverGeocoder: RateLimitClearing {
     public func coordinate(for postalAddress: CNPostalAddress) async throws(GeocodingError) -> CLLocationCoordinate2D? {
         guard !providers.isEmpty else { throw .unauthorized }
         var lastError: GeocodingError?
+        
+        var skippedProvider = false
 
-        for (index, provider) in providers.enumerated() where !rateLimited.contains(index) {
+        for (index, provider) in providers.enumerated() {
+            if rateLimited.contains(index) {
+                skippedProvider = true
+                continue
+            }
+
             do throws(GeocodingError) {
                 if let coordinate = try await provider.coordinate(for: postalAddress) {
                     return coordinate
@@ -55,7 +62,7 @@ public actor FailoverGeocoder: RateLimitClearing {
         }
 
         if let lastError { throw lastError }
-        if !rateLimited.isEmpty { throw .rateLimited }
+        if skippedProvider { throw .rateLimited }
         return nil
     }
 }

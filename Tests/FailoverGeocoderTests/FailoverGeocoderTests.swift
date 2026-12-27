@@ -23,6 +23,21 @@ private final class StubGeocoder: Geocoder {
     }
 }
 
+/// Finds no match, after running `action` while the lookup that asked it is suspended.
+private final class InterruptingGeocoder: Geocoder {
+    private let action = Mutex<(@Sendable () async -> Void)?>(nil)
+
+    func duringLookup(_ newAction: @escaping @Sendable () async -> Void) {
+        action.withLock { $0 = newAction }
+    }
+
+    func coordinate(for postalAddress: CNPostalAddress) async throws(GeocodingError) -> CLLocationCoordinate2D? {
+        let current = action.withLock { $0 }
+        await current?()
+        return nil
+    }
+}
+
 private let address = CNPostalAddress()
 
 @Suite struct FailoverGeocoderTests {
@@ -114,6 +129,20 @@ private let address = CNPostalAddress()
         let geocoder = FailoverGeocoder(providers: [StubGeocoder(.noMatch), limited])
 
         await #expect(throws: GeocodingError.rateLimited) { try await geocoder.coordinate(for: address) }
+        await #expect(throws: GeocodingError.rateLimited) { try await geocoder.coordinate(for: address) }
+        #expect(limited.calls == 1)
+    }
+
+    /// Clearing the rate limits part way through a lookup doesn't change that the lookup skipped a provider.
+    @Test func clearingRateLimitsDuringALookupDoesNotTurnASkippedProviderIntoNoMatch() async {
+        let limited = StubGeocoder(.failure(.rateLimited))
+        let backup = InterruptingGeocoder()
+        let geocoder = FailoverGeocoder(providers: [limited, backup])
+
+        // The first lookup finds out that `limited` is rate limited, so the second one skips it.
+        await #expect(throws: GeocodingError.rateLimited) { try await geocoder.coordinate(for: address) }
+
+        backup.duringLookup { await geocoder.clearRateLimits() }
         await #expect(throws: GeocodingError.rateLimited) { try await geocoder.coordinate(for: address) }
         #expect(limited.calls == 1)
     }
