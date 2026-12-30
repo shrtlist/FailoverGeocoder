@@ -39,6 +39,9 @@ public actor FailoverGeocoder: RateLimitClearing {
         var skippedProvider = false
 
         for (index, provider) in providers.enumerated() {
+            // A provider may ignore cancellation and answer "no match", so check before asking the next one.
+            if Task.isCancelled { throw .cancelled }
+
             if rateLimited.contains(index) {
                 skippedProvider = true
                 continue
