@@ -219,4 +219,16 @@ private struct CancelledSecondProviderGeocoder: Geocoder {
         await #expect(throws: GeocodingError.cancelled) { try await task.value }
         #expect(backup.calls == 0)
     }
+
+    @Test func cancelledTaskDoesNotReachTheNextProviderAfterNoMatch() async {
+        // Unlike URLSession and MapKit, this provider ignores cancellation and answers "no match".
+        let first = InterruptingGeocoder()
+        first.duringLookup { withUnsafeCurrentTask { $0?.cancel() } }
+        let backup = StubGeocoder(.coordinate(2))
+        let geocoder = FailoverGeocoder(providers: [first, backup])
+        let task = Task { try await geocoder.coordinate(for: address) }
+
+        await #expect(throws: GeocodingError.cancelled) { try await task.value }
+        #expect(backup.calls == 0)
+    }
 }
